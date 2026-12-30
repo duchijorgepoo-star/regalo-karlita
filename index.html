@@ -291,6 +291,69 @@
         .unlock-anim {
             animation: unlockReveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
+        /* Carrusel romántico de fotos */
+        .photo-frame {
+            position: relative;
+            width: 100%;
+            max-width: 340px;          /* Ancho ideal para fotos verticales */
+            aspect-ratio: 3 / 4;         /* Mantiene proporción vertical sin estirarse */
+            max-height: 68vh;            /* Nunca se desborda en pantallas pequeñas */
+            margin: 0 auto;
+            border-radius: 1.25rem;
+            overflow: hidden;
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45), 0 0 30px rgba(244, 114, 182, 0.12);
+            background: radial-gradient(circle at center, rgba(25, 34, 68, 0.9), rgba(7, 11, 25, 0.98));
+        }
+
+        .photo-slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transform: scale(1.02);
+            transition: opacity 0.6s ease, transform 0.8s ease;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .photo-slide.active {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: auto;
+        }
+
+        .photo-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;           /* Llena el marco vertical sin franjas */
+            object-position: center 20%; /* Prioriza rostros y evita cortar cabezas */
+            display: block;
+        }
+
+        .photo-caption {
+            position: absolute;
+            inset-x: 0;
+            bottom: 0;
+            padding: 2.2rem 1.25rem 1.1rem;
+            background: linear-gradient(to top, rgba(5, 7, 18, 0.92), rgba(5, 7, 18, 0.35), transparent);
+        }
+
+        .carousel-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.25);
+            border: 1px solid rgba(251, 230, 155, 0.4);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .carousel-dot.active {
+            width: 26px;
+            background: linear-gradient(90deg, #f472b6, #fbe69b);
+        }
     </style>
 </head>
 <body class="antialiased selection:bg-pink-500/30 selection:text-amber-200">
@@ -396,7 +459,55 @@
                 <p id="live-clock" class="text-xs sm:text-sm text-amber-200/80 tracking-wide font-light"></p>
             </div>
         </section>
+                <!-- 3.2 CARRUSEL ROMÁNTICO DE FOTOS -->
+        <section id="gallery-section" class="glass-panel rounded-3xl p-6 sm:p-10 relative overflow-hidden space-y-6">
+            <div class="absolute -top-20 -left-20 w-60 h-60 bg-pink-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
+            <div class="text-center space-y-2 relative z-10">
+                <span class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-amber-200/90">
+                    <span>📸</span> Álbum del 2026
+                </span>
+                <h2 class="font-serif-title text-2xl sm:text-4xl gold-text font-semibold">
+                    Nuestros Recuerdos Favoritos
+                </h2>
+                <p class="text-slate-300 text-sm sm:text-base font-light max-w-xl mx-auto">
+                    Un pedacito de cada momento con usted, que quiero guardar para siempre.
+                </p>
+            </div>
+
+            <div class="relative max-w-3xl mx-auto z-10">
+                <div id="photo-carousel" class="photo-frame">
+                    <!-- Las diapositivas se renderizan desde el arreglo PHOTOS en JS -->
+                </div>
+
+                <!-- Controles anterior / siguiente -->
+                <button id="prev-photo-btn" type="button" aria-label="Foto anterior"
+                    class="hidden sm:flex items-center justify-center w-11 h-11 rounded-full bg-slate-950/75 hover:bg-slate-900 border border-amber-300/40 text-amber-200 absolute top-1/2 -translate-y-1/2 left-3 transition cursor-pointer">
+                    ‹
+                </button>
+                <button id="next-photo-btn" type="button" aria-label="Foto siguiente"
+                    class="hidden sm:flex items-center justify-center w-11 h-11 rounded-full bg-slate-950/75 hover:bg-slate-900 border border-amber-300/40 text-amber-200 absolute top-1/2 -translate-y-1/2 right-3 transition cursor-pointer">
+                    ›
+                </button>
+            </div>
+
+            <!-- Barra inferior: indicadores + autoplay / swipe en móvil -->
+            <div class="flex flex-wrap items-center justify-between gap-4 max-w-3xl mx-auto relative z-10">
+                <div id="carousel-dots" class="flex items-center gap-2"></div>
+
+                <div class="flex items-center gap-2">
+                    <button id="mobile-prev-btn" type="button" class="sm:hidden px-3 py-1.5 rounded-full bg-white/5 border border-white/15 text-xs text-slate-200">
+                        ← Anterior
+                    </button>
+                    <button id="toggle-autoplay-btn" type="button" class="px-3.5 py-1.5 rounded-full bg-white/5 hover:bg-amber-400/15 border border-amber-300/30 text-xs text-amber-200 transition cursor-pointer">
+                        Pausar pase
+                    </button>
+                    <button id="mobile-next-btn" type="button" class="sm:hidden px-3 py-1.5 rounded-full bg-white/5 border border-white/15 text-xs text-slate-200">
+                        Siguiente →
+                    </button>
+                </div>
+            </div>
+        </section>
         <!-- 3.5 SECCIÓN DE MÚSICA: NUESTRA BANDA SONORA -->
         <section id="music-section" class="glass-panel rounded-3xl p-6 sm:p-10 relative overflow-hidden space-y-6">
             <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-72 h-40 bg-amber-400/10 rounded-full blur-3xl pointer-events-none"></div>
@@ -945,6 +1056,116 @@
                 });
             }
         }
+                /* ==============================================================
+           CARRUSEL ROMÁNTICO DE FOTOS
+           Sube tus imágenes a la carpeta `fotos/` en el repositorio
+           y actualiza `src`, `caption` y `date` aquí.
+        ============================================================== */
+        const PHOTOS = [
+            {
+                src: './fotos/foto3.png',
+                caption: 'El inicio de nuestra historia favorita',
+                date: '2026'
+            },
+            {
+                src: './fotos/foto4.jpeg',
+                caption: 'Esa sonrisa que me reinicia el día',
+                date: 'Momentos juntos'
+            },
+            {
+                src: './fotos/foto5.jpeg',
+                caption: 'Listos para todo lo que nos espera en 2027',
+                date: 'Rumbo al 2027'
+            }
+        ];
+
+        let currentPhotoIndex = 0;
+        let carouselTimer = null;
+        let carouselAutoplay = true;
+
+        function renderCarousel() {
+            const container = document.getElementById('photo-carousel');
+            const dotsContainer = document.getElementById('carousel-dots');
+            if (!container || !dotsContainer) return;
+
+            container.innerHTML = PHOTOS.map((photo, i) => `
+                <div class="photo-slide ${i === currentPhotoIndex ? 'active' : ''}">
+                    <img src="${photo.src}" alt="${photo.caption}" loading="lazy"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="hidden w-full h-full items-center justify-center p-6 text-center text-slate-300 text-sm">
+                        Sube <code class="mx-1 px-1.5 py-0.5 rounded bg-white/10 text-amber-200">${photo.src}</code> a tu repo para ver esta foto ✨
+                    </div>
+                    <div class="photo-caption">
+                        <p class="text-[11px] uppercase tracking-[0.2em] text-amber-200/85">${photo.date || ''}</p>
+                        <p class="font-serif-title text-base sm:text-xl text-white mt-0.5">${photo.caption}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            dotsContainer.innerHTML = PHOTOS.map((_, i) => `
+                <button type="button" aria-label="Ir a foto ${i + 1}"
+                        class="carousel-dot ${i === currentPhotoIndex ? 'active' : ''}"
+                        onclick="goToPhoto(${i})"></button>
+            `).join('');
+        }
+
+        function goToPhoto(index) {
+            currentPhotoIndex = (index + PHOTOS.length) % PHOTOS.length;
+            renderCarousel();
+            restartCarouselTimer();
+        }
+
+        function restartCarouselTimer() {
+            if (carouselTimer) clearInterval(carouselTimer);
+            if (!carouselAutoplay || PHOTOS.length <= 1) return;
+            carouselTimer = setInterval(() => {
+                currentPhotoIndex = (currentPhotoIndex + 1) % PHOTOS.length;
+                renderCarousel();
+            }, 4500);
+        }
+
+        function initPhotoCarousel() {
+            renderCarousel();
+            restartCarouselTimer();
+
+            const frame = document.getElementById('photo-carousel');
+            const prevBtn = document.getElementById('prev-photo-btn');
+            const nextBtn = document.getElementById('next-photo-btn');
+            const mobilePrev = document.getElementById('mobile-prev-btn');
+            const mobileNext = document.getElementById('mobile-next-btn');
+            const autoplayBtn = document.getElementById('toggle-autoplay-btn');
+
+            if (prevBtn) prevBtn.addEventListener('click', () => goToPhoto(currentPhotoIndex - 1));
+            if (nextBtn) nextBtn.addEventListener('click', () => goToPhoto(currentPhotoIndex + 1));
+            if (mobilePrev) mobilePrev.addEventListener('click', () => goToPhoto(currentPhotoIndex - 1));
+            if (mobileNext) mobileNext.addEventListener('click', () => goToPhoto(currentPhotoIndex + 1));
+
+            if (autoplayBtn) {
+                autoplayBtn.addEventListener('click', () => {
+                    carouselAutoplay = !carouselAutoplay;
+                    autoplayBtn.innerText = carouselAutoplay ? 'Pausar pase' : 'Reanudar pase';
+                    restartCarouselTimer();
+                });
+            }
+
+            if (frame) {
+                frame.addEventListener('mouseenter', () => {
+                    if (carouselTimer) clearInterval(carouselTimer);
+                });
+                frame.addEventListener('mouseleave', restartCarouselTimer);
+
+                let touchStartX = 0;
+                frame.addEventListener('touchstart', (e) => {
+                    touchStartX = e.changedTouches[0].clientX;
+                }, { passive: true });
+                frame.addEventListener('touchend', (e) => {
+                    const diff = e.changedTouches[0].clientX - touchStartX;
+                    if (Math.abs(diff) > 40) {
+                        goToPhoto(diff < 0 ? currentPhotoIndex + 1 : currentPhotoIndex - 1);
+                    }
+                }, { passive: true });
+            }
+        }
 
         /* ==============================================================
            MOTOR DE MÚSICA (Web Audio API + soporte opcional para MP3)
@@ -1122,7 +1343,7 @@
             setInterval(updateCountdown, 1000);
             checkToastLock();
             setInterval(checkToastLock, 1000);
-
+            initPhotoCarousel();
             const openBtn = document.getElementById('open-gift-btn');
             const overlay = document.getElementById('welcome-overlay');
             const mainContent = document.getElementById('main-content');
